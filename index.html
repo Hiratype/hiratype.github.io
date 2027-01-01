@@ -42,6 +42,13 @@ p{max-width:35em;font-size:clamp(15px,1.25vw,25px);line-height:1.9}
 }
 @media(max-width:370px){nav{font-size:14px;gap:6px}.logo{font-size:18px}:root{--edge:14px}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
+.filters{display:flex;align-items:center;flex-wrap:wrap;gap:0 clamp(16px,1.55vw,34px);margin:0 0 clamp(8px,1vw,20px);font-size:clamp(16px,1.4vw,28px);letter-spacing:-.035em}
+.filters label{position:relative;display:flex;align-items:center;min-height:44px;cursor:pointer;color:#707070;scroll-margin-top:var(--head)}
+.filters input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;scroll-margin-top:var(--head)}
+.filters input:checked+span{color:#171717;font-weight:600}
+.filters input:focus-visible+span{outline:2px solid;outline-offset:4px}
+@media(hover:hover){.filters label:hover{color:#171717}}
+@media(max-width:520px){.filters{font-size:clamp(14px,3.8vw,16px);column-gap:clamp(8px,3vw,15px);margin-bottom:6px}.filters label:first-child{min-width:24px}}
 </style>
 </head>
 <body>
@@ -102,6 +109,27 @@ function detail(project){
 }
 let current='',offset=0,selected='';
 history.scrollRestoration='manual';
+const categories=['All','Illustration','Typeface','Photography','Design'];
+// Temporary category assignments for the 12 sample photographs.
+const groups={Illustration:[2,4,6],Typeface:[3,8,10],Photography:[1,7,12],Design:[5,9,11]};
+let category='All';
+function tiles(){
+  const visible=projects.filter(p=>category==='All'||groups[category].includes(p.index+1));
+  return visible.map((p,i)=>
+    '<a class="tile" href="#'+p.id+'" style="--span:'+widths[i]+';--tone:'+p.tone+'"><span>'+p.title+'</span>'+photo(p.index,false,i>2)+'</a>'
+  ).join('');
+}
+function work(){
+  const labels=categories.map(name=>
+    '<label><input type="radio" name="category" value="'+name+'" '+(category===name?'checked':'')+'><span>'+name+'</span></label>'
+  ).join('');
+  main.innerHTML='<div class="filters" lang="en" role="radiogroup" aria-label="Filter work">'+labels+'</div><div class="grid">'+tiles()+'</div>';
+}
+main.addEventListener('change',event=>{
+  if(event.target.name!=='category')return;
+  category=event.target.value;
+  main.querySelector('.grid').innerHTML=tiles();
+});
 function render(){
   const key=location.hash.slice(1);
   const project=projects.find(p=>p.id===key);
@@ -116,9 +144,7 @@ function render(){
   document.title=title+' — Kento Hirata';
   main.setAttribute('aria-label',title);
   if(project)main.innerHTML=detail(project);
-  else if(page==='work')main.innerHTML='<div class="grid">'+projects.map(p=>
-    '<a class="tile" href="#'+p.id+'" style="--span:'+p.span+';--tone:'+p.tone+'"><span>'+p.title+'</span>'+photo(p.index,false,p.index>2)+'</a>'
-  ).join('')+'</div>';
+  else if(page==='work')work();
   else{
     const [label,lead,body]=info[page];
     main.innerHTML=copy(label,lead+'<br><br>'+body)+(page==='about'?media(12,true,false):'');
