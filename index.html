@@ -30,7 +30,6 @@ h1{font-size:clamp(34px,4vw,96px);line-height:1.05;letter-spacing:-.055em}
 p{max-width:35em;font-size:clamp(15px,1.25vw,25px);line-height:1.9}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
 .pair .media{aspect-ratio:4/3}
-.back{display:inline-flex;align-items:center;min-height:48px;margin:36px 0 16px;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:700px){
 :root{--head:80px}
 .grid,.copy,.pair{grid-template-columns:1fr}
@@ -70,7 +69,7 @@ function detail(project){
   return media(project.title+' / Image 01',project.tone)
     +copy(project.title,'ここにプロジェクトの概要が入ります。制作の背景やデザインの意図、担当した範囲などを紹介します。画像や映像の間に文章を挟み、制作の過程を縦にたどれる構成です。')
     +'<div class="pair">'+media('Image 02',tones[2])+media('Image 03',tones[1])+'</div>'
-    +media('Movie / GIF',tones[4])+'<a class="back" href="#work">Back to Work</a>';
+    +media('Movie / GIF',tones[4]);
 }
 let current='',offset=0,selected='';
 history.scrollRestoration='manual';
