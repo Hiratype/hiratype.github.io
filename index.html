@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<link rel="preconnect" href="https://images.unsplash.com">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -20,9 +21,10 @@ nav a:hover{text-decoration:underline;text-underline-offset:.22em}
 main{padding:0 var(--edge) var(--edge)}
 main:focus{outline:0}
 .grid{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-auto-rows:26vw;gap:var(--gap)}
-.tile,.media{display:grid;place-items:center;background:var(--tone,#e8e8e6);font-size:clamp(14px,1.2vw,24px);letter-spacing:-.025em}
+.tile,.media{position:relative;overflow:hidden;min-width:0;display:grid;place-items:center;background:var(--tone,#e8e8e6);font-size:clamp(14px,1.2vw,24px);letter-spacing:-.025em}
 .tile{grid-column:span var(--span);scroll-margin-block:var(--head) var(--edge);transition:filter .2s}
 @media(hover:hover){.tile:hover{filter:brightness(.93)}}
+.tile img,.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .media{aspect-ratio:16/9}
 .copy{display:grid;grid-template-columns:5fr 6fr;gap:var(--gap);padding:clamp(32px,5vw,110px) 0}
 h1,p{margin:0;font-weight:400}
@@ -50,26 +52,53 @@ p{max-width:35em;font-size:clamp(15px,1.25vw,25px);line-height:1.9}
 <main tabindex="-1"></main>
 <script>
 const main=document.querySelector('main');
+// Temporary Unsplash photos for layout review only.
+const photos=[
+  "1464822759023-fed622ff2c3b",
+  "1534528741775-53994a69daeb",
+  "1487958449943-2429e8be8625",
+  "1490750967868-88aa4486c946",
+  "1473116763249-2faaef81ccda",
+  "1517841905240-472988babdf9",
+  "1470071459604-3b5ec3a7fe05",
+  "1486406146926-c627a92ad1ab",
+  "1500530855697-b586d89ba3ee",
+  "1500648767791-00dcc994a43e",
+  "1500534623283-312aade485b7",
+  "1518837695005-2083093ee35b",
+  "1497366754035-f200968a6e72",
+  "1441974231531-c6227db76b6e",
+  "1493246507139-91e8fad9978e",
+  "1511818966892-d7d671e672a2"
+];
 const widths=[4,4,3, 3,5,3, 5,3,3, 4,3,4];
 const tones=['#dededc','#ededea','#cfcecb','#e9e8e5','#d7d7d5','#e3e3e1'];
 const projects=widths.map((span,i)=>({
-  span, tone:tones[i%tones.length], title:'Project '+String(i+1).padStart(2,'0'), id:'project-'+(i+1)
+  span, index:i, tone:tones[i%tones.length], title:'Project '+String(i+1).padStart(2,'0'), id:'project-'+(i+1)
 }));
 const info={
   about:['About','Kento Hirata / Type Designer, Graphic Designer','東京を拠点に、書体とグラフィックをデザインしています。ここにプロフィールやこれまでの活動を掲載します。'],
   contact:['Contact','お問い合わせ','ここに制作のご相談やお問い合わせのための連絡先を掲載します。']
 };
-function media(label,tone){
-  return '<div class="media" style="--tone:'+tone+'">'+label+'</div>';
+function photo(i,wide=false,lazy=true){
+  const src='https://images.unsplash.com/photo-'+photos[i]+'?auto=format&fit=crop&q=80&w=';
+  return '<img alt="" decoding="async" loading="'+(lazy?'lazy':'eager')+'" src="'+src+(wide?1800:960)+'" srcset="'+[640,960,1440,1920].map(w=>src+w+' '+w+'w').join(', ')+'" sizes="(max-width:700px) 94vw, '+(wide?'94vw':'46vw')+'" onerror="this.remove()">';
+}
+function media(i,wide=true,lazy=true){
+  return '<div class="media">'+photo(i,wide,lazy)+'</div>';
 }
 function copy(title,body){
   return '<section class="copy"><h1>'+title+'</h1><p>'+body+'</p></section>';
 }
 function detail(project){
-  return media(project.title+' / Image 01',project.tone)
-    +copy(project.title,'ここにプロジェクトの概要が入ります。制作の背景やデザインの意図、担当した範囲などを紹介します。画像や映像の間に文章を挟み、制作の過程を縦にたどれる構成です。')
-    +'<div class="pair">'+media('Image 02',tones[2])+media('Image 03',tones[1])+'</div>'
-    +media('Movie / GIF',tones[4]);
+  const i=project.index;
+  const series=[[0,6,14,13],[1,5,9,3],[2,7,15,12],[4,8,10,11]];
+  const group=series.find(row=>row.includes(i));
+  const related=n=>group[(group.indexOf(i)+n)%4];
+  return media(i,true,false)
+    +copy(project.title,'掲載写真はレイアウト確認用の仮素材です（Unsplash）。制作の背景やデザインの意図、担当した範囲などを紹介します。画像や映像の間に文章を挟み、制作の過程を縦にたどれる構成です。')
+    +'<div class="pair">'+media(related(1),false)+media(related(2),false)+'</div>'
+    +media(related(3));
 }
 let current='',offset=0,selected='';
 history.scrollRestoration='manual';
@@ -88,11 +117,11 @@ function render(){
   main.setAttribute('aria-label',title);
   if(project)main.innerHTML=detail(project);
   else if(page==='work')main.innerHTML='<div class="grid">'+projects.map(p=>
-    '<a class="tile" href="#'+p.id+'" style="--span:'+p.span+';--tone:'+p.tone+'">'+p.title+'</a>'
+    '<a class="tile" href="#'+p.id+'" style="--span:'+p.span+';--tone:'+p.tone+'"><span>'+p.title+'</span>'+photo(p.index,false,p.index>2)+'</a>'
   ).join('')+'</div>';
   else{
     const [label,lead,body]=info[page];
-    main.innerHTML=copy(label,lead+'<br><br>'+body)+(page==='about'?media('Image',tones[1]):'');
+    main.innerHTML=copy(label,lead+'<br><br>'+body)+(page==='about'?media(12,true,false):'');
   }
   if(current)main.focus({preventScroll:true});
   current=project?'detail':page;
