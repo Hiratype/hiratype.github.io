@@ -17,7 +17,6 @@ header{height:var(--head);display:flex;align-items:center;justify-content:space-
 nav{display:flex;gap:clamp(14px,2vw,48px);font-size:clamp(16px,1.55vw,32px);letter-spacing:-.04em;color:#707070}
 header a{pointer-events:auto;display:flex;align-items:center;min-height:48px;min-width:48px;justify-content:center}
 nav a[aria-current]{color:#171717}
-nav a:hover{text-decoration:underline;text-underline-offset:.22em}
 main{padding:0 var(--edge) var(--edge)}
 main:focus{outline:0}
 .grid{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-auto-rows:26vw;gap:var(--gap)}
@@ -47,7 +46,7 @@ p{max-width:35em;font-size:clamp(15px,1.25vw,25px);line-height:1.9}
 .filters input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;scroll-margin-top:var(--head)}
 .filters input:checked+span{color:#171717;font-weight:600}
 .filters input:focus-visible+span{outline:2px solid;outline-offset:4px}
-@media(hover:hover){.filters label:hover{color:#171717}}
+@media(hover:hover){nav a:hover,.filters label:hover{color:#171717}}
 @media(max-width:520px){.filters{font-size:clamp(14px,3.8vw,16px);column-gap:clamp(8px,3vw,15px);margin-bottom:6px}.filters label:first-child{min-width:24px}}
 .info-copy{margin-inline:auto;padding-block:clamp(32px,5vw,110px);text-align:center;text-wrap:balance;overflow-wrap:anywhere}
 </style>
