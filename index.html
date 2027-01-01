@@ -148,7 +148,7 @@ function render(){
   else if(page==='work')work();
   else{
     const [,lead,body]=info[page];
-    main.innerHTML='<p class="info-copy">'+lead+'<br><br>'+body+'</p>'+(page==='about'?media(12,true,false):'');
+    main.innerHTML='<p class="info-copy">'+lead+'<br><br>'+body+'</p>';
   }
   if(current)main.focus({preventScroll:true});
   current=project?'detail':page;
