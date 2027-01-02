@@ -156,7 +156,15 @@ function render(){
 }
 document.addEventListener('click',event=>{
   const a=event.target.closest('a');
-  if(a&&a.hash===location.hash&&!event.metaKey&&!event.ctrlKey){event.preventDefault();scrollTo(0,0)}
+  if(!a||event.defaultPrevented||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.button!==0)return;
+  if(a.matches('.logo')){
+    category='All';
+    offset=0;
+    selected='';
+    if(a.hash===location.hash){event.preventDefault();render()}
+    return;
+  }
+  if(a.hash===location.hash){event.preventDefault();scrollTo(0,0)}
 });
 addEventListener('hashchange',render);
 render();
